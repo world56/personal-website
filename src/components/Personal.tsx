@@ -2,7 +2,7 @@ import Link from "next/link";
 import { cache } from "react";
 import Image from "next/image";
 import { prisma, DBlocal } from "@/lib/db";
-import { DownCircleOutlined } from "@ant-design/icons";
+import DownCircleOutlined from "@ant-design/icons/DownCircleOutlined";
 
 import { ENUM_COMMON } from "@/enum/common";
 import { API_RESOURCE } from "@/config/common";

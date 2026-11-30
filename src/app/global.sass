@@ -1,5 +1,7 @@
-.mce-content-body
-  @import "../../public/lib/tinymce/skins/content/default/content.min.css"
+@use "sass:meta"
+
+@scope (.mce-content-body)
+  @include meta.load-css("../../public/lib/tinymce/skins/content/default/content.min.css")
 
 .mce-content-body
   > *:not(.media-controller):not(.media-controller *):not(

@@ -1,39 +1,59 @@
 import mime from "mime";
 import { join } from "path";
-import { promisify } from "util";
+import { Readable } from "stream";
 import { DBlocal } from "@/lib/db";
-import { readFile, stat } from "fs";
+import { createReadStream } from "fs";
+import { stat } from "fs/promises";
 import { NextResponse } from "next/server";
 
 import type { NextRequest } from "next/server";
-
-const asyncStat = promisify(stat);
-const asyncReadFile = promisify(readFile);
 
 interface TypeParams {
   params: Promise<{ name: string }>;
 }
 
-export async function GET(_request: NextRequest, params: TypeParams) {
-  const { name } = await params.params;
+const byteRange = (header: string, size: number) => {
+  const matched = /^bytes=(\d*)-(\d*)$/.exec(header.trim());
+  if (!matched || size <= 0) return;
+  const startText = matched[1] ?? "";
+  const endText = matched[2] ?? "";
+  if (!startText && !endText) return;
+  const start = startText ? Number(startText) : Math.max(size - Number(endText), 0);
+  const end = startText && endText ? Math.min(Number(endText), size - 1) : size - 1;
+  if (![start, end].every(Number.isFinite) || start < 0 || start >= size || end < start) return;
+  return { start, end };
+};
+
+export async function GET(request: NextRequest, { params }: TypeParams) {
+  const { name } = await params;
+  if (name.includes("config.json")) {
+    return new NextResponse("No resources found", { status: 404 });
+  }
+
   try {
-    if (name.includes("config.json")) {
-      throw new Error("No resources found");
-    }
     const filePath = join(DBlocal.FOLDER_PATH, name);
-    const file = await asyncReadFile(filePath);
-    const contentType = mime.getType(filePath) || "application/octet-stream";
-    const stat = await asyncStat(filePath);
-    const fileSize = stat.size;
-    const headers = {
-      "Content-Type": contentType,
-      "Accept-Ranges": "bytes",
-      "Content-Length": fileSize.toString(),
-      "Cache-Control": "public, max-age=3600",
-      "Content-Range": `bytes 0-${fileSize - 1}/${fileSize}`,
-    };
-    return new NextResponse(file, { status: 200, headers });
-  } catch (error) {
+    const size = (await stat(filePath)).size;
+    const requested = request.headers.get("range");
+    const range = requested ? byteRange(requested, size) : undefined;
+    if (requested && !range) {
+      return new NextResponse(null, {
+        status: 416,
+        headers: { "Content-Range": `bytes */${size}` },
+      });
+    }
+
+    const length = range ? range.end - range.start + 1 : size;
+    return new NextResponse(Readable.toWeb(createReadStream(filePath, range)) as ReadableStream, {
+      status: range ? 206 : 200,
+      headers: {
+        "Content-Type": mime.getType(filePath) || "application/octet-stream",
+        "Accept-Ranges": "bytes",
+        "Cache-Control": "public, max-age=3600",
+        "Content-Length": String(length),
+        ...(range && { "Content-Range": `bytes ${range.start}-${range.end}/${size}` }),
+      },
+    });
+  } catch {
     return new NextResponse("No resources found", {
       status: 404,
       headers: { "Content-Type": "text/plain" },
