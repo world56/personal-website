@@ -45,10 +45,13 @@ const Personal = async () => {
         htmlFor="personal-toggle"
         className="md:hidden absolute right-7 top-4 cursor-pointer select-none"
       >
-        <DownCircleOutlined className="text-xl duration-200 transform [input:checked~label_&]:rotate-180 rotate-0" />
+        <DownCircleOutlined className="text-xl transition-transform duration-300 ease-out [input:checked~label_&]:rotate-180" />
       </label>
 
-      <div id="personal" className="hidden peer-checked:block md:block">
+      <div
+        id="personal"
+        className="h-0 overflow-hidden transition-[height] duration-300 ease-out [interpolate-size:allow-keywords] peer-checked:h-auto md:h-auto md:overflow-visible"
+      >
         <hr className="mt-9 mb-5 md:my-8 border-t! border-t-gray-100! dark:border-t-zinc-800!" />
         <ul className="text-left mt-4">
           {items.map((v, i) => (
