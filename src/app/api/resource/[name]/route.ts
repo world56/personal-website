@@ -43,7 +43,13 @@ export async function GET(request: NextRequest, { params }: TypeParams) {
     }
 
     const length = range ? range.end - range.start + 1 : size;
-    return new NextResponse(Readable.toWeb(createReadStream(filePath, range)) as ReadableStream, {
+    const file = createReadStream(filePath, range);
+    const close = () => {
+      if (!file.destroyed) file.destroy();
+    };
+    request.signal.addEventListener("abort", close, { once: true });
+    file.once("close", () => request.signal.removeEventListener("abort", close));
+    return new NextResponse(Readable.toWeb(file) as ReadableStream, {
       status: range ? 206 : 200,
       headers: {
         "Content-Type": mime.getType(filePath) || "application/octet-stream",
