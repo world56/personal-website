@@ -1,3 +1,4 @@
+import { env } from "@/lib/env";
 import { jwtVerify } from "jose";
 import { prisma } from "@/lib/db";
 import { redirect } from "next/navigation";
@@ -22,7 +23,7 @@ export function authAction<P extends unknown[], R>(
       return redirect("/");
     }
     try {
-      await jwtVerify(token, new TextEncoder().encode(process.env.SECRET));
+      await jwtVerify(token, new TextEncoder().encode(env("SECRET")));
     } catch (error) {
       return Promise.reject(401);
     }

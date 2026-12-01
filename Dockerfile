@@ -1,36 +1,40 @@
+FROM node:24.14.0-alpine AS build
+
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+COPY prisma ./prisma
+COPY prisma.config.ts ./prisma.config.ts
+COPY language ./language
+COPY public ./public
+COPY src ./src
+COPY next.config.ts tsconfig.json ./
+COPY scripts/prisma.mjs scripts/build.sh ./scripts/
+
+RUN npm i
+RUN npx next telemetry disable
+RUN npm run build && sh ./scripts/build.sh
+
 FROM node:24.14.0-alpine
 
 WORKDIR /app
 
-RUN mkdir -p builder
+RUN apk add --no-cache openssl \
+  && npm i --prefix /opt/prisma prisma@7.10.1 dotenv@17.2.3
 
-COPY package*.json ./builder/
-COPY ./prisma ./builder/prisma
-COPY ./language ./builder/language
-COPY ./public ./builder/public
-COPY ./src ./builder/src
-COPY ./next.config.ts ./builder/next.config.ts
-COPY ./prisma.config.ts ./builder/prisma.config.ts
-COPY ./tsconfig.json ./builder/tsconfig.json
-COPY ./scripts/docker.sh ./docker.sh
-COPY ./scripts/build.sh ./builder/scripts/build.sh
-COPY ./scripts/prisma.mjs ./builder/scripts/prisma.mjs
+COPY --from=build /app/build ./
+COPY --from=build /app/prisma ./prisma
+COPY --from=build /app/prisma.config.ts ./prisma.config.ts
+COPY scripts/prisma.mjs ./scripts/prisma.mjs
+COPY scripts/refresh.mjs ./scripts/refresh.mjs
+COPY scripts/docker.sh ./docker.sh
 
 RUN chmod +x ./docker.sh
-
-WORKDIR /app/builder
-
-RUN npm i --verbose
-RUN npx next telemetry disable
-RUN npx prisma generate
-
-ENTRYPOINT ["/app/docker.sh"]
-
-WORKDIR /app
 
 ENV PORT=3000
 ENV HOSTNAME=0.0.0.0
 
 EXPOSE 3000
 
-CMD ["node", "server"]
+ENTRYPOINT ["/app/docker.sh"]
+CMD ["node", "server.js"]

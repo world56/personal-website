@@ -1,5 +1,7 @@
+import { env } from "@/lib/env";
+
 export function getSiteOrigin(): string {
-  const raw = process.env.SITE_URL?.trim();
+  const raw = env("SITE_URL")?.trim();
   if (!raw) return "http://localhost:3000";
   try {
     return raw.startsWith("http")

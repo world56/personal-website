@@ -1,0 +1,8 @@
+.env
+.env.*
+.git
+node_modules
+.next
+build
+generated
+resource

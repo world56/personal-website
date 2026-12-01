@@ -32,6 +32,9 @@ const allowedOrigins = serverActionsAllowedOrigins();
 const nextConfig: NextConfig = {
   /* config options here */
   output: "standalone",
+  outputFileTracingIncludes: {
+    "/*": ["./language/**/*.json"],
+  },
   reactCompiler: true,
   turbopack: {
     rules: {
