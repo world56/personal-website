@@ -52,7 +52,7 @@ const Personal = async () => {
         id="personal"
         className="h-0 overflow-hidden transition-[height] duration-300 ease-out [interpolate-size:allow-keywords] peer-checked:h-auto md:h-auto md:overflow-visible"
       >
-        <hr className="mt-9 mb-5 md:my-8 border-t! border-t-gray-100! dark:border-t-zinc-800!" />
+        <hr className="mt-5 mb-5 md:my-8 border-t! border-t-gray-100! dark:border-t-zinc-800!" />
         <ul className="text-left mt-4">
           {items.map((v, i) => (
             <li
