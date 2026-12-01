@@ -23,7 +23,7 @@ else
     cp ../resource/config.json ./resource
   fi
 
-  npx prisma db push
+  node ./scripts/prisma.mjs push
   npm run build && sh ./scripts/build.sh
 
   cp -r ./build/. ../

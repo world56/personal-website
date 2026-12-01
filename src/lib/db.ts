@@ -8,7 +8,9 @@ import {
 } from "fs";
 import { join } from "path";
 import { Cacheable } from "cacheable";
+import { PrismaPg } from "@prisma/adapter-pg";
 import { checkLanguage } from "@/lib/language";
+import { databaseProvider } from "@/lib/database";
 import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 import { PrismaClient } from "../../generated/prisma/client";
 
@@ -101,10 +103,16 @@ class MemoryStorage extends Cacheable {
   }
 }
 
-const prisma =
-  global.prisma ||
-  new PrismaClient({ adapter: new PrismaMariaDb(process.env.DATABASE_URL!) });
+const prisma = global.prisma || createPrisma();
 global.prisma = prisma;
+
+function createPrisma() {
+  const url = process.env.DATABASE_URL;
+  if (!url) throw new Error("DATABASE_URL is not set");
+  const adapter =
+    databaseProvider() === "postgresql" ? new PrismaPg(url) : new PrismaMariaDb(url);
+  return new PrismaClient({ adapter });
+}
 
 const DBlocal = global.DBlocal || new LocalStorage();
 global.DBlocal = DBlocal;

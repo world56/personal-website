@@ -11,10 +11,10 @@ COPY ./public ./builder/public
 COPY ./src ./builder/src
 COPY ./next.config.ts ./builder/next.config.ts
 COPY ./prisma.config.ts ./builder/prisma.config.ts
-COPY ./postcss.config.mjs ./builder/postcss.config.mjs
 COPY ./tsconfig.json ./builder/tsconfig.json
 COPY ./scripts/docker.sh ./docker.sh
 COPY ./scripts/build.sh ./builder/scripts/build.sh
+COPY ./scripts/prisma.mjs ./builder/scripts/prisma.mjs
 
 RUN chmod +x ./docker.sh
 
