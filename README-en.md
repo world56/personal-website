@@ -59,7 +59,11 @@ English · [中文](./README.md)
 ## 👮 Environment Variables
 
 ```bash
-# MYSQL URL
+# Database provider (default: mysql) mysql postgresql
+DB_PROVIDER = mysql
+
+# Database connection URL (connection only)
+# mysql:// postgresql://
 DATABASE_URL = mysql://root:pwd@localhost:3306/website
 
 # System secret (required)
@@ -82,8 +86,8 @@ SITE_URL = https://your_website.com
 $ git clone https://github.com/world56/website.git
 $ cd website
 $ npm install
-$ npx prisma generate
-$ npx prisma db push
+$ npm run db:generate
+$ npm run db:push
 $ npm run dev
 ```
 
@@ -102,7 +106,7 @@ $ docker pull registry.cn-hangzhou.aliyuncs.com/world56/website
 
 ```bash
 # Static resources are hosted under /app/resource. Please bind a data volume (-v) to avoid resource loss.
-$ docker run -d -p 8001:3000 -e DATABASE_URL=mysql://root:mysql:3306/website -e SECRET=your_key -e LANG=zh-Hans -e SITE_URL=https://your_website.com -v ~/app/website/resource:/app/resource world56/website
+$ docker run -d -p 8001:3000 -e DB_PROVIDER=mysql -e DATABASE_URL=mysql://root:mysql:3306/website -e SECRET=your_key -e LANG=zh-Hans -e SITE_URL=https://your_website.com -v ~/app/website/resource:/app/resource world56/website
 ```
 
 ---
