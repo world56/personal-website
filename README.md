@@ -22,7 +22,7 @@
 - 🥪 **TypeScript**
 - 📦 **React Query**
 - 🧑‍🎨 **Tailwind CSS** (shadcn/ui)
-- 🍟 **Prisma** (MySQL)
+- 🍟 **Prisma** (Mysql Postgresql)
 
 ## 💡 亮点
 
@@ -59,7 +59,11 @@
 ## 👮 环境变量 Environment
 
 ```bash
-# MYSQL地址
+# 数据库类型（默认 mysql） mysql postgresql
+DB_PROVIDER = mysql
+
+# 数据库连接地址（只负责连接）
+# mysql:// postgresql://
 DATABASE_URL = mysql://root:pwd@localhost:3306/website
 
 # 系统密钥（必填）
@@ -82,8 +86,8 @@ SITE_URL = https://your_website.com
 $ git clone https://github.com/world56/website.git
 $ cd website
 $ npm install
-$ npx prisma generate
-$ npx prisma db push
+$ npm run db:generate
+$ npm run db:push
 $ npm run dev
 ```
 
@@ -102,7 +106,7 @@ $ docker pull registry.cn-hangzhou.aliyuncs.com/world56/website
 
 ```bash
 # 静态资源托管在/app/resource目录，请绑定数据卷（-v），防止资源丢失。
-$ docker run -d -p 8001:3000 -e DATABASE_URL=mysql://root:mysql:3306/website -e SECRET=your_key -e LANG=zh-Hans -e SITE_URL=https://your_website.com -v ~/app/website/resource:/app/resource world56/website
+$ docker run -d -p 8001:3000 -e DB_PROVIDER=mysql -e DATABASE_URL=mysql://root:mysql:3306/website -e SECRET=your_key -e LANG=zh-Hans -e SITE_URL=https://your_website.com -v ~/app/website/resource:/app/resource world56/website
 ```
 
 ---

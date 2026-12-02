@@ -30,7 +30,7 @@ fi
 # 复制 media-chrome
 if [ -f "node_modules/media-chrome/dist/iife/index.js" ]; then
     echo "Copying media-chrome..."
-    cp node_modules/media-chrome/dist/iife/index.js public/lib/player/media-chrome.js
+    cp node_modules/media-chrome/dist/iife/index.js public/lib/player/index.js
     echo "✅ media-chrome copied"
 else
     echo "⚠️ media-chrome not found in node_modules"

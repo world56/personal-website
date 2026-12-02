@@ -1,6 +1,7 @@
 "use server";
 
 import * as jose from "jose";
+import { env } from "@/lib/env";
 import { authAction } from "@/lib/auth";
 import { getClientIP } from "@/lib/utils";
 import { redirect } from "next/navigation";
@@ -62,7 +63,7 @@ export async function signin(data: Pick<User, "account" | "password">) {
       .setProtectedHeader({ alg: "HS256" })
       .setIssuedAt()
       .setExpirationTime("24h")
-      .sign(new TextEncoder().encode(process.env.SECRET));
+      .sign(new TextEncoder().encode(env("SECRET")));
     const [cookie] = await Promise.all([
       cookies(),
       cacheable.delete(`signin_${ip}`),

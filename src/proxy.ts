@@ -1,3 +1,4 @@
+import { env } from "@/lib/env";
 import { jwtVerify } from "jose";
 import { writeLog } from "./lib/auth";
 import { getClientIP } from "./lib/utils";
@@ -26,7 +27,7 @@ export async function proxy(request: NextRequest) {
   if (method === "POST" && headers.get("next-action")) {
     return NextResponse.next();
   }
-  const key = process.env.SECRET;
+  const key = env("SECRET");
   const ip = getClientIP(headers);
   if (pathname === "/lib/welcome") {
     writeLog({ key, ip, type: ENUM_COMMON.LOG.ACCESS });

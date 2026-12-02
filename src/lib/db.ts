@@ -7,10 +7,14 @@ import {
   createWriteStream,
 } from "fs";
 import { join } from "path";
+import { env } from "@/lib/env";
 import { Cacheable } from "cacheable";
+import { PrismaPg } from "@prisma/adapter-pg";
 import { checkLanguage } from "@/lib/language";
+import { databaseProvider } from "@/lib/database";
 import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 import { PrismaClient } from "../../generated/prisma/client";
+import { PrismaClient as PrismaClientPg } from "../../generated/prisma-pg/client";
 
 import { ENUM_COMMON } from "@/enum/common";
 
@@ -70,7 +74,7 @@ class LocalStorage {
    * @name language 获取系统语言
    */
   language() {
-    const language = this.get().language || process.env.LANG;
+    const language = this.get().language || env("LANG");
     return checkLanguage(language as ENUM_COMMON.LANG) ? language : "zh-Hans";
   }
 }
@@ -101,10 +105,31 @@ class MemoryStorage extends Cacheable {
   }
 }
 
-const prisma =
-  global.prisma ||
-  new PrismaClient({ adapter: new PrismaMariaDb(process.env.DATABASE_URL!) });
-global.prisma = prisma;
+function prismaClient() {
+  if (!global.prisma) {
+    global.prisma = createPrisma();
+  }
+  return global.prisma;
+}
+
+const prisma: PrismaClient = new Proxy({} as PrismaClient, {
+  get(_target, property) {
+    const client = prismaClient();
+    const value = client[property as keyof PrismaClient];
+    return typeof value === "function" ? value.bind(client) : value;
+  },
+});
+
+function createPrisma(): PrismaClient {
+  const url = env("DATABASE_URL");
+  if (!url) throw new Error("DATABASE_URL is not set");
+  if (databaseProvider() === "postgresql") {
+    return new PrismaClientPg({
+      adapter: new PrismaPg(url),
+    }) as unknown as PrismaClient;
+  }
+  return new PrismaClient({ adapter: new PrismaMariaDb(url) });
+}
 
 const DBlocal = global.DBlocal || new LocalStorage();
 global.DBlocal = DBlocal;

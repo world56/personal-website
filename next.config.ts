@@ -32,7 +32,18 @@ const allowedOrigins = serverActionsAllowedOrigins();
 const nextConfig: NextConfig = {
   /* config options here */
   output: "standalone",
+  outputFileTracingIncludes: {
+    "/*": ["./language/**/*.json"],
+  },
   reactCompiler: true,
+  turbopack: {
+    rules: {
+      "*.css": {
+        condition: { not: { path: /\.sass(?:\.css)*$/ } },
+        loaders: ["@tailwindcss/turbopack"],
+      },
+    },
+  },
   experimental: {
     proxyClientMaxBodySize: "20mb",
     serverActions: {

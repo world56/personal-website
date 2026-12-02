@@ -2,6 +2,7 @@ import { getUTCTime } from "@/lib/format";
 import { notFound } from "next/navigation";
 import { prisma, cacheable } from "@/lib/db";
 
+import { env } from "@/lib/env";
 import { ENUM_COMMON } from "@/enum/common";
 import { KEY_TIME_ZONE } from "@/config/common";
 
@@ -12,7 +13,7 @@ export async function GET(request: NextRequest) {
   const type = Number(searchParams.get("type"));
   const ip = searchParams.get("ip");
   if (
-    searchParams.get("key") === String(process.env.SECRET) &&
+    searchParams.get("key") === String(env("SECRET")) &&
     type === ENUM_COMMON.LOG.ACCESS
   ) {
     const timeZone = await cacheable.get<string>(KEY_TIME_ZONE);

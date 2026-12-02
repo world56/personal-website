@@ -21,14 +21,14 @@ const Posts = () => {
   }
 
   return (
-    <Container className="flex flex-wrap gap-3 content-start relative">
+    <Container className="relative flex flex-wrap gap-3 content-start md:content-between">
       {loading ? (
         <div className="min-h-120">
           <LoadingOutlined className="text-2xl absolute top-[48%] left-1/2 -translate-x-1/2 -translate-y-1/2" />
         </div>
       ) : list?.length ? (
         <>
-          {list?.map?.((v) => (
+          {list.map((v) => (
             <Post key={v.id} {...v} url={`/${path}/${v.id}`} />
           ))}
           <PageTurning

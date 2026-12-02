@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 
 import { prisma } from "@/lib/db";
 import { getSiteOrigin } from "@/lib/origin";
+import { isProductionBuild } from "@/lib/env";
 
 import { POST_PATH } from "@/config/common";
 import { ENUM_COMMON } from "@/enum/common";
@@ -11,10 +12,12 @@ export const revalidate = 86400;
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const origin = getSiteOrigin();
 
-  const posts = await prisma.post.findMany({
-    where: { status: ENUM_COMMON.STATUS.ENABLE },
-    select: { id: true, type: true, updateTime: true },
-  });
+  const posts = isProductionBuild()
+    ? []
+    : await prisma.post.findMany({
+        where: { status: ENUM_COMMON.STATUS.ENABLE },
+        select: { id: true, type: true, updateTime: true },
+      });
 
   const staticEntries: MetadataRoute.Sitemap = [
     { url: origin, lastModified: new Date() },

@@ -5,6 +5,7 @@ import { ThemeProvider as NextThemesProvider } from "next-themes";
 
 const ThemeProvider = ({
   children,
+  scriptProps,
   ...props
 }: React.ComponentProps<typeof NextThemesProvider>) => {
   useEffect(() => {
@@ -19,7 +20,19 @@ const ThemeProvider = ({
     return () => media.removeEventListener("change", update);
   }, []);
 
-  return <NextThemesProvider {...props}>{children}</NextThemesProvider>;
+  return (
+    <NextThemesProvider
+      {...props}
+      scriptProps={{
+        ...scriptProps,
+        ...(typeof window === "undefined"
+          ? {}
+          : { type: "application/json" }),
+      }}
+    >
+      {children}
+    </NextThemesProvider>
+  );
 };
 
 export default ThemeProvider;

@@ -2,6 +2,7 @@ import Prism from "prismjs";
 import { prisma } from "@/lib/db";
 import { unstable_cache } from "next/cache";
 import PostTools from "./_components/Tools";
+import { isProductionBuild } from "@/lib/env";
 import Container from "@/components/Container";
 import Empty from "@/components/Exception/Empty";
 
@@ -24,8 +25,9 @@ import "prismjs/components/prism-csharp.min.js";
 import "prismjs/components/prism-javascript.min.js";
 import "prismjs/components/prism-markup-templating.min.js";
 
-import { ENUM_COMMON } from "@/enum/common";
 import { POST_PATH, POST_TYPE } from "@/config/common";
+
+import { ENUM_COMMON } from "@/enum/common";
 
 import type { Post } from "model";
 import type { Metadata } from "next";
@@ -95,6 +97,19 @@ const requestPost = (id: number, type: number) => {
     : null;
 };
 
+export const dynamicParams = true;
+
+export async function generateStaticParams() {
+  if (isProductionBuild()) return [];
+  const res = await prisma.post.findMany({
+    where: { status: ENUM_COMMON.STATUS.ENABLE },
+  });
+  return res.map((v) => ({
+    id: String(v.id),
+    type: POST_PATH[v.type as ENUM_COMMON.POST_TYPE],
+  }));
+}
+
 export async function generateMetadata({
   params,
 }: TypePostProps): Promise<Metadata> {
@@ -106,16 +121,6 @@ export async function generateMetadata({
     description: res?.description,
     alternates: canonical ? { canonical } : undefined,
   };
-}
-
-export async function generateStaticParams() {
-  const res = await prisma.post.findMany({
-    where: { status: ENUM_COMMON.STATUS.ENABLE },
-  });
-  return res.map((v) => ({
-    id: String(v.id),
-    type: POST_PATH[v.type as ENUM_COMMON.POST_TYPE],
-  }));
 }
 
 const Post: React.FC<TypePostProps> = async ({ params }) => {

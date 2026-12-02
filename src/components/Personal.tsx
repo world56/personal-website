@@ -2,13 +2,15 @@ import Link from "next/link";
 import { cache } from "react";
 import Image from "next/image";
 import { prisma, DBlocal } from "@/lib/db";
-import { DownCircleOutlined } from "@ant-design/icons";
+import { isProductionBuild } from "@/lib/env";
+import DownCircleOutlined from "@ant-design/icons/DownCircleOutlined";
 
 import { ENUM_COMMON } from "@/enum/common";
 import { API_RESOURCE } from "@/config/common";
 
 export const getPersonInfo = cache(async (type: ENUM_COMMON.TAG) => {
   const local = DBlocal.get();
+  if (isProductionBuild()) return { local, items: [] };
   const items = await prisma.tag.findMany({
     where: { type },
     orderBy: { index: "asc" },
@@ -21,7 +23,7 @@ const Personal = async () => {
   const length = items?.length;
 
   return (
-    <aside className="md:w-75 md:float-left md:leading-normal md:m-0 md:p-7.5 m-3 h-full p-4 md:h-max min-[1300px]:float-none min-[1300px]:fixed min-[1300px]:top-14 min-[1300px]:mt-0 text-center shadow-custom rounded-3xl bg-white dark:bg-card">
+    <aside className="relative md:w-75 md:float-left md:leading-normal md:m-0 md:p-7.5 m-3 h-full p-4 md:h-max min-[1300px]:float-none min-[1300px]:fixed min-[1300px]:top-14 min-[1300px]:mt-0 text-center shadow-custom rounded-3xl bg-white dark:bg-card">
       <Image
         alt="#"
         priority
@@ -43,14 +45,17 @@ const Personal = async () => {
 
       <label
         htmlFor="personal-toggle"
-        className="md:hidden absolute right-7 top-4 cursor-pointer select-none"
+        className="md:hidden absolute top-4 right-4 cursor-pointer select-none"
       >
-        <DownCircleOutlined className="text-xl duration-200 transform [input:checked~label_&]:rotate-180 rotate-0" />
+        <DownCircleOutlined className="inline-block text-xl transition-transform duration-300 ease-out [input:checked~label_&]:rotate-180" />
       </label>
 
-      <div id="personal" className="hidden peer-checked:block md:block">
-        <hr className="mt-9 mb-5 md:my-8 border-t! border-t-gray-100! dark:border-t-zinc-800!" />
-        <ul className="text-left mt-4">
+      <div
+        id="personal"
+        className="relative w-full grid grid-rows-[0fr] overflow-hidden transition-[grid-template-rows] duration-300 ease-out peer-checked:grid-rows-[1fr] md:grid-rows-[1fr] md:overflow-visible"
+      >
+        <hr className="pointer-events-none absolute inset-x-0 top-5 m-0 h-px border-0 bg-gray-100 md:top-8 dark:bg-zinc-800" />
+        <ul className="m-0 overflow-hidden text-left before:block before:h-5 before:mb-5 before:content-[''] md:overflow-visible md:before:h-8 md:before:mb-8">
           {items.map((v, i) => (
             <li
               key={v.id}
