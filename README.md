@@ -22,7 +22,7 @@
 - 🥪 **TypeScript**
 - 📦 **React Query**
 - 🧑‍🎨 **Tailwind CSS** (shadcn/ui)
-- 🍟 **Prisma** (MySQL)
+- 🍟 **Prisma** (Mysql Postgresql)
 
 ## 💡 亮点
 

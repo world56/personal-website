@@ -22,7 +22,7 @@ English · [中文](./README.md)
 - 🥪 **TypeScript**
 - 📦 **React Query**
 - 🧑‍🎨 **Tailwind CSS** (shadcn/ui)
-- 🍟 **Prisma** (MySQL)
+- 🍟 **Prisma** (Mysql Postgresql)
 
 ## 💡 Highlights
 
