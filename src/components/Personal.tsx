@@ -6,7 +6,7 @@ import { isProductionBuild } from "@/lib/env";
 import DownCircleOutlined from "@ant-design/icons/DownCircleOutlined";
 
 import { ENUM_COMMON } from "@/enum/common";
-import { API_RESOURCE } from "@/config/common";
+import { API_RESOURCE, API_RESOURCE_PUBLIC } from "@/config/common";
 
 export const getPersonInfo = cache(async (type: ENUM_COMMON.TAG) => {
   const local = DBlocal.get();
@@ -25,12 +25,12 @@ const Personal = async () => {
   return (
     <aside className="relative md:w-75 md:float-left md:leading-normal md:m-0 md:p-7.5 m-3 h-full p-4 md:h-max min-[1300px]:float-none min-[1300px]:fixed min-[1300px]:top-14 min-[1300px]:mt-0 text-center shadow-custom rounded-3xl bg-white dark:bg-card">
       <Image
-        alt="#"
         priority
         width={152}
         height={152}
         draggable="false"
-        src={`${API_RESOURCE}${local?.icon}`}
+        alt={local.name || "avatar"}
+        src={`${API_RESOURCE_PUBLIC}${local?.icon}`}
         className="md:m-auto md:float-none md:w-38 md:h-38 w-23 h-23 mr-4 block rounded-full object-cover float-left"
       />
       <h1 className="md:my-6 md:text-center text-left mt-4 mb-2.5 text-2xl font-bold">

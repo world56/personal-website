@@ -72,7 +72,10 @@ const nextConfig: NextConfig = {
   },
   async rewrites() {
     return [
-      { source: "/favicon.ico", destination: "/api/resource/site-icon" },
+      {
+        source: "/favicon.ico",
+        destination: "/api/resource/public/favicon",
+      },
     ];
   },
   headers() {
