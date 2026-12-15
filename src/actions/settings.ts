@@ -67,6 +67,7 @@ export const updateProfile = authAction(
     }
     DBlocal.set(data);
     revalidatePath("/", "layout");
+    revalidatePath("/api/resource/site-icon");
     return true;
   },
 );

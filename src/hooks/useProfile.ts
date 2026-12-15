@@ -3,8 +3,6 @@ import { useTranslations } from "next-intl";
 import { getProfile, updateProfile } from "@/actions/settings";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
-import { API_RESOURCE } from "@/config/common";
-
 /**
  * @name useProfile 编辑 个人、站点信息
  */
@@ -26,7 +24,7 @@ export default function useProfile() {
           link.rel = "icon";
           document.getElementsByTagName("head")[0].appendChild(link);
         }
-        link.href = `${API_RESOURCE}${profile.favicon}`;
+        link.href = `/favicon.ico?v=${encodeURIComponent(profile.favicon)}`;
       }
       return profile;
     },
