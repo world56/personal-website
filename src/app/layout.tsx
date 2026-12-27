@@ -9,16 +9,28 @@ import ThemeProvider from "@/components/ThemeProvider";
 import QueryProvider from "@/components/QueryProvider";
 import { getLocale, getMessages } from "next-intl/server";
 
-import { API_RESOURCE } from "@/config/common";
+import { API_RESOURCE_PUBLIC } from "@/config/common";
 
 export async function generateMetadata() {
   const config = DBlocal.get();
-  const favicon = `${API_RESOURCE}${config.favicon}`;
+  const favicon = config.favicon
+    ? `/favicon.ico?v=${encodeURIComponent(config.favicon)}`
+    : undefined;
+  const avatar = config.icon
+    ? `${API_RESOURCE_PUBLIC}${config.icon}`
+    : undefined;
   return {
     title: config.title,
     description: config.description,
     metadataBase: new URL(getSiteOrigin()),
-    icons: config.favicon ? { icon: favicon, apple: favicon } : undefined,
+    icons: favicon ? { icon: favicon, apple: favicon } : undefined,
+    openGraph: avatar
+      ? {
+          title: config.title,
+          description: config.description,
+          images: [{ url: avatar, alt: config.name || config.title }],
+        }
+      : undefined,
   };
 }
 

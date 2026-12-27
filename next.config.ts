@@ -70,6 +70,14 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  async rewrites() {
+    return [
+      {
+        source: "/favicon.ico",
+        destination: "/api/resource/public/favicon",
+      },
+    ];
+  },
   headers() {
     return [
       {

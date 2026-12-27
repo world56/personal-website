@@ -22,3 +22,5 @@ export const BASE_URL = `http://127.0.0.1:${env("PORT") || 3000}`;
 export const UPLOAD_MAX_SIZE = 20 * 1024 * 1024;
 
 export const API_RESOURCE = `${typeof window ? "" : BASE_URL}/api/resource/`;
+
+export const API_RESOURCE_PUBLIC = `${API_RESOURCE}public/`;
